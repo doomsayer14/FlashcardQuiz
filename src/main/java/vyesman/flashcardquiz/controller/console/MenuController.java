@@ -4,26 +4,25 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import vyesman.flashcardquiz.FlashcardQuizApplication;
-import vyesman.flashcardquiz.service.CardService;
-import vyesman.flashcardquiz.service.DeckService;
-import vyesman.flashcardquiz.service.QuizService;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
 /**
- * Controller to talk with user.
+ * Start console menu.
  */
 @Slf4j
 @AllArgsConstructor
 @Repository
 public class MenuController {
+    private static final String START_LEARNING = "Почати вивчення";
+    private static final String DECK_MANAGEMENT = "Управління колодами";
+    private static final String CARD_MANAGEMENT = "Управління картками";
+    private static final String EXIT = "Вихід";
 
     private final CardController cardController;
-
     private final DeckController deckController;
-
     private final QuizController quizController;
 
     public final BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
@@ -33,10 +32,10 @@ public class MenuController {
      */
     public void showMainMenu() {
         System.out.println(
-                "1. Почати вивчення" + System.lineSeparator() +
-                        "2. Управління колодами" + System.lineSeparator() +
-                        "3. Управління картками" + System.lineSeparator() +
-                        "4. Вихід" + System.lineSeparator()
+                "1. " + START_LEARNING + System.lineSeparator() +
+                        "2. " + DECK_MANAGEMENT + System.lineSeparator() +
+                        "3. " + CARD_MANAGEMENT + System.lineSeparator() +
+                        "4. " + EXIT + System.lineSeparator()
         );
 
         try {
@@ -55,14 +54,16 @@ public class MenuController {
      */
     private void doAction(String action) {
         switch (action) {
-            case "1", "Почати вивчення":
+            case "1", START_LEARNING:
+                quizController.startQuiz();
                 break;
-            case "2", "Управління колодами":
+            case "2", DECK_MANAGEMENT:
+                deckController.showDeckMenu();
                 break;
-            case "3", "Управління картками":
+            case "3", CARD_MANAGEMENT:
                 cardController.showCardMenu();
                 break;
-            case "4", "Вихід":
+            case "4", EXIT:
                 System.out.println("Бувайте!");
                 FlashcardQuizApplication.setFlag(false);
                 break;
@@ -70,5 +71,4 @@ public class MenuController {
                 System.err.println("Невірний інпут, спробуйте ще раз!");
         }
     }
-
 }

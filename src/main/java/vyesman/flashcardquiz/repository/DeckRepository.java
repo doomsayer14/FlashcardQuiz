@@ -12,4 +12,5 @@ import java.util.Optional;
 @Repository
 public interface DeckRepository extends JpaRepository<Deck, Long> {
     Optional<Deck> findByName(String name);
+    Deck deleteDeckByName(String name);
 }

@@ -2,6 +2,7 @@ package vyesman.flashcardquiz.service.impl;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import vyesman.flashcardquiz.dto.CardDto;
 import vyesman.flashcardquiz.entity.Card;
@@ -48,8 +49,23 @@ public class CardServiceImpl implements CardService {
 
     @Override
     public void updateCard(CardDto updatedCardDto) {
+        Card card = getCardById(updatedCardDto.getId());
+        if (!StringUtils.isBlank(updatedCardDto.getQuestion()) ||
+                !updatedCardDto.getQuestion().equals("?")) {
+            card.setQuestion(updatedCardDto.getQuestion());
+        }
+        if (!StringUtils.isBlank(updatedCardDto.getQuestion()) ||
+                !updatedCardDto.getQuestion().equals("-")) {
+            card.setAnswer(updatedCardDto.getAnswer());
+        }
+        log.info("Creating card: {}", card);
+        cardRepository.save(card);
+    }
 
-        if ()
+    @Override
+    public void deleteCard(Long cardId) {
+        log.info("Deleting card by id: {}", cardId);
+        cardRepository.deleteById(cardId);
     }
 
 }

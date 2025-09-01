@@ -23,6 +23,6 @@ public class Card {
     private String answer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "deck_id", nullable = false)
+    @JoinColumn(name = "deck_id")
     private Deck deck;
 }

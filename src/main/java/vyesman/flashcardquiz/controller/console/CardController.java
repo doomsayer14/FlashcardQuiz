@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import vyesman.flashcardquiz.dto.CardDto;
 import vyesman.flashcardquiz.entity.Card;
+import vyesman.flashcardquiz.exception.CardNotFoundException;
+import vyesman.flashcardquiz.exception.DeckNotFoundException;
 import vyesman.flashcardquiz.mapper.CardMapper;
 import vyesman.flashcardquiz.service.CardService;
 
@@ -13,6 +15,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.List;
 
+/**
+ * Console menu for {@link Card}.
+ */
 @Slf4j
 @AllArgsConstructor
 @Repository
@@ -23,6 +28,7 @@ public class CardController {
     private static final String CHANGE_CARD = "Редагування картки";
     private static final String DELETE_CARD = "Видалення картки";
     private static final String BACK = "Назад";
+    private static final String APP_ERROR = "Помилка застосунку!";
 
     private final CardService cardService;
     private final DeckController deckController;
@@ -31,7 +37,7 @@ public class CardController {
     public final BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 
     /**
-     * Shows card menu.
+     * Shows {@link Card} menu.
      */
     public void showCardMenu() {
         System.out.println(
@@ -45,7 +51,7 @@ public class CardController {
             String action = reader.readLine();
             doAction(action);
         } catch (IOException e) {
-            log.error("Помилка застосунку.");
+            log.error(APP_ERROR);
         }
     }
 
@@ -62,17 +68,27 @@ public class CardController {
                 break;
             case "2", BROWSE_CARDS:
                 String deckName = deckController.askDeckNameMenu();
-                List<Card> cardList = cardService.getAllCardsFromDeck(deckName);
-                System.out.println(cardList
-                        .stream()
-                        .map(cardMapper::cardToCardDto)
-                        .toList());
+                try {
+                    List<Card> cardList = cardService.getAllCardsFromDeck(deckName);
+                    System.out.println(cardList
+                            .stream()
+                            .map(cardMapper::cardToCardDto)
+                            .toList());
+                } catch (DeckNotFoundException dnfe) {
+                    System.err.println("Колода з таким імʼям не знайдена!");
+                }
                 break;
             case "3", CHANGE_CARD:
-                CardDto updatedCardDto = updateCard();
-                cardService.updateCard(updatedCardDto);
+                try {
+                    CardDto updatedCardDto = updateCard();
+                    cardService.updateCard(updatedCardDto);
+                } catch (CardNotFoundException cnfe) {
+                    System.err.println("Картка з таким ID не існує!");
+                }
                 break;
             case "4", DELETE_CARD:
+                Long id = deleteCard();
+                cardService.deleteCard(id);
                 break;
             case "5", BACK:
                 System.out.println("Назад до головного меню");
@@ -83,7 +99,8 @@ public class CardController {
     }
 
     /**
-     * Menu for creating a card.
+     * Menu for creating a {@link Card}.
+     *
      * @return {@link CardDto}.
      */
     private CardDto createCard() {
@@ -92,7 +109,7 @@ public class CardController {
         String answer = "";
 
         while (flag) {
-            System.out.print("Питання картки (залиште лише знак питання якщо хочете залишити" +
+            System.out.print("Питання картки (залиште лише ? якщо хочете залишити" +
                     " картку без питання): ");
             try {
                 question = reader.readLine();
@@ -106,10 +123,9 @@ public class CardController {
             } catch (IllegalArgumentException iae) {
                 System.err.println("Речення має закінчуватися знаком питання (?)!");
             } catch (IOException e) {
-                log.error("Помилка застосунку.");
+                log.error(APP_ERROR);
             }
         }
-
         return CardDto.builder()
                 .question(question)
                 .answer(answer)
@@ -118,6 +134,7 @@ public class CardController {
 
     /**
      * Menu for updating a card.
+     *
      * @return {@link CardDto}.
      */
     private CardDto updateCard() {
@@ -134,14 +151,35 @@ public class CardController {
             } catch (NumberFormatException nfe) {
                 System.err.println("Введіть число!");
             } catch (IOException e) {
-                log.error("Помилка застосунку.");
+                log.error(APP_ERROR);
             }
         }
-
         return CardDto.builder()
                 .id(id)
                 .question(updatedCardDto.getQuestion())
                 .answer(updatedCardDto.getAnswer())
                 .build();
+    }
+
+    /**
+     * Menu for deleting a card.
+     *
+     * @return id of a {@link Card} to be deleted.
+     */
+    private Long deleteCard() {
+        boolean flag = true;
+        Long id = null;
+        while (flag) {
+            System.out.print("Введіть ID картки, яку хочете видалити: ");
+            try {
+                id = Long.valueOf(reader.readLine());
+                flag = false;
+            } catch (NumberFormatException nfe) {
+                System.err.println("Введіть число!");
+            } catch (IOException e) {
+                log.error(APP_ERROR);
+            }
+        }
+        return id;
     }
 }

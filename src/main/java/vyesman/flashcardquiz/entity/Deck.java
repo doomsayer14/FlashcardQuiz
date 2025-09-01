@@ -25,7 +25,6 @@ public class Deck {
     @Column
     private String name;
 
-    @OneToMany(mappedBy = "deck", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "deck", fetch = FetchType.EAGER, orphanRemoval = true)
     private List<Card> cardList = new ArrayList<>();
-
 }
